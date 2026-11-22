@@ -121,6 +121,7 @@
   window.addEventListener('hashchange', render);
   function render() {
     if (view) { view.destroy(); view = null; }
+    document.body.classList.remove('home-bg');
     const [, page, id] = location.hash.split('/');
     window.scrollTo(0, 0);
     if (page === 'crane' && crane(id)) return renderCrane(crane(id));
@@ -136,6 +137,7 @@
 
   // ---------- HOME ----------
   function renderHome() {
+    document.body.classList.add('home-bg');
     const cur = (S.last && crane(S.last)) ? S.last : (S.cranes[0] && S.cranes[0].id);
     const card = c => {
       const T = totals(c), ok = T.removed < 0.0005;
@@ -179,7 +181,9 @@
               <button data-v="top">${t('vTop')}</button><button data-v="reset">${t('vReset')}</button>
             </div>
           </div>
-        </section>        <section class="lastl" id="lastl"></section>
+        </section>
+        <section id="ap"></section>
+        <section class="lastl" id="lastl"></section>
         <section class="card" id="zp"></section>
         <section class="split">
           <div class="card" id="pg"></div>
@@ -230,10 +234,16 @@
           <div class="slots">${c.layout[selZone].map((kg, i) =>
             `<button class="slot ${c.present[selZone][i] ? 'on' : 'off'} ${i === selSlot ? 'sel' : ''}" data-i="${i}">
               <span class="kg">${fmt(kg)} lb</span><span class="st">${c.present[selZone][i] ? t('present') : t('removed')}</span></button>`).join('')}</div>
-          ${on ? `<button class="act ${pres ? 'take' : 'put'}" id="act">${pres ? t('takeOff') : t('putBack')} &middot; ${fmt(c.layout[selZone][selSlot])} lb</button>`
-               : `<p class="muted small">${t('tapHint')}</p>`}`;
+          ${on ? '' : `<p class="muted small">${t('tapHint')}</p>`}`;
       }
       $('#zp').innerHTML = `<div class="chips">${chips}</div>${body}`;
+      // azione sul peso scelto: subito sotto il modello, scorre insieme alla pagina
+      const sel = selZone && selSlot >= 0 && c.layout[selZone][selSlot] !== undefined;
+      if (sel) {
+        const kg = c.layout[selZone][selSlot], pres = c.present[selZone][selSlot];
+        $('#ap').innerHTML = `<div class="apc"><div class="aph"><span>${t('z_' + selZone)}</span><b>${fmt(kg)} lb</b><i class="${pres ? 'on' : 'off'}">${pres ? t('present') : t('removed')}</i></div>
+          <button class="act ${pres ? 'take' : 'put'}" id="act">${pres ? t('takeOff') : t('putBack')}</button></div>`;
+      } else $('#ap').innerHTML = '';
 
       // pesi gru
       const T = totals(c), gk = Object.keys(T.groups).map(Number).sort((a, b) => b - a);
@@ -248,11 +258,12 @@
             <span class="pm"><button data-s="${k}" data-d="-1" aria-label="-1">${ic('minus')}</button><button data-s="${k}" data-d="1" aria-label="+1">${ic('plus')}</button></span></li>`).join('') ||
         `<li class="muted">${t('stockEmpty')}</li>`}</ul>
         <button class="btn small" id="addst">${ic('plus')} ${t('addWeight')}</button>`;
-    }    $('#zp').addEventListener('click', e => {
+    }    $('#ap').addEventListener('click', e => { if (e.target.closest('#act')) { toggleSlot(c, selZone, selSlot); refresh(); } });
+    $('#zp').addEventListener('click', e => {
       const ch = e.target.closest('.chip'), sl = e.target.closest('.slot');
       if (ch) { selZone = ch.dataset.z; selSlot = -1; view.focus(selZone); refresh(); }
       else if (sl && selZone) { selSlot = Number(sl.dataset.i); refresh(); }
-      else if (e.target.closest('#act')) { toggleSlot(c, selZone, selSlot); refresh(); }
+
       else if (e.target.id === 'zoomz') view.focus(selZone);
     });
     $('#strip').addEventListener('click', e => { if (e.target.closest('#stw')) showOrder(c); });

@@ -188,7 +188,7 @@
     }
     async _init(url) {
       try {
-        const gl = this.gl = this.cv.getContext('webgl', { antialias: true, alpha: false });
+        const gl = this.gl = this.cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true });
         if (!gl) throw new Error('WebGL non disponibile');
         const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
         const pg = this.pg = gl.createProgram(); gl.attachShader(pg, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pg, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pg);
@@ -306,7 +306,7 @@
       const pw = Math.round(this.W * dpr), ph = Math.round(this.H * dpr);
       if (this.cv.width !== pw || this.cv.height !== ph) { this.cv.width = pw; this.cv.height = ph; this.ov.width = pw; this.ov.height = ph; }
       const cam = this._camera(), L = this.loc;
-      gl.viewport(0, 0, pw, ph); gl.clearColor(0.043, 0.051, 0.059, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.viewport(0, 0, pw, ph); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST); gl.useProgram(this.pg); gl.uniformMatrix4fv(L.mvp, false, new Float32Array(cam.VP));
       gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
       const stateOf = c => { const z = this.zonesData[c.zone]; return z ? !!z.present[c.slot] : true; };
@@ -334,7 +334,7 @@
       });
       gl.disable(gl.POLYGON_OFFSET_FILL);
       // pesi rimossi: trasparenti
-      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
       removed.forEach(([c, p]) => { const sel = this.sel.zone === c.zone && this.sel.slot === c.slot, b = sel ? 0.45 : 0.14; fill(c, sel ? ORANGE : BLUE, b + (1 - b) * p); });
       gl.depthMask(true); gl.disable(gl.BLEND);
       // spigoli
