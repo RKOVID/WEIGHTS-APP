@@ -171,10 +171,10 @@
   }
 
   const PRESETS = { dx: { yaw: Math.PI / 2 - 0.5, elev: 0.3 }, sx: { yaw: -Math.PI / 2 + 0.5, elev: 0.3 }, top: { yaw: Math.PI / 2, elev: 1.35 } };
-  const DIST0 = 11, FOV = 0.61;
+  const DIST0 = 12, FOV = 0.61;
   const VS = 'attribute vec3 aPos;attribute vec3 aNrm;uniform mat4 uMVP;varying float vL;void main(){gl_Position=uMVP*vec4(aPos,1.0);vL=0.55+0.45*abs(dot(normalize(aNrm),normalize(vec3(0.4,0.8,0.5))));}';
   const FS = 'precision mediump float;uniform vec3 uColor;uniform float uAlpha;uniform float uUnlit;varying float vL;void main(){float l=mix(vL,1.0,uUnlit);gl_FragColor=vec4(uColor*l,uAlpha);}';
-  const BLUE = [0.86, 0.66, 0.1], NAVY = [0.42, 0.3, 0.02], ORANGE = [0.1, 0.5, 1], DARK = [0.3, 0.31, 0.34];
+  const BLUE = [0.86, 0.66, 0.1], NAVY = [0.42, 0.3, 0.02], ORANGE = [0.1, 0.5, 1], DARK = [0.2, 0.23, 0.27];
 
   class CraneView {
     constructor(canvas, overlay, onTap, opts) {
@@ -297,7 +297,7 @@
         this.yaw += this.vy; this.elev = Math.max(-1.45, Math.min(1.45, this.elev + this.ve));
         this.vy *= 0.95; this.ve *= 0.95; again = true;      // inerzia lenta e fluida
       }
-      this._draw(); if (again) this.request();
+      this._more = false; this._draw(); if (again || this._more) this.request();
     }
     _draw() {
       const gl = this.gl, m = this.model; if (!gl || !m) return;
@@ -306,7 +306,7 @@
       const pw = Math.round(this.W * dpr), ph = Math.round(this.H * dpr);
       if (this.cv.width !== pw || this.cv.height !== ph) { this.cv.width = pw; this.cv.height = ph; this.ov.width = pw; this.ov.height = ph; }
       const cam = this._camera(), L = this.loc;
-      gl.viewport(0, 0, pw, ph); gl.clearColor(0.89, 0.885, 0.87, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.viewport(0, 0, pw, ph); gl.clearColor(0.043, 0.051, 0.059, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST); gl.useProgram(this.pg); gl.uniformMatrix4fv(L.mvp, false, new Float32Array(cam.VP));
       gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
       const stateOf = c => { const z = this.zonesData[c.zone]; return z ? !!z.present[c.slot] : true; };
@@ -317,24 +317,32 @@
       };
       const fill = (c, col, a) => { gl.uniform3fv(L.col, col); gl.uniform1f(L.alpha, a); gl.uniform1f(L.unlit, 0); gl.drawArrays(gl.TRIANGLES, c.first, c.count); };
       bindTri(); gl.disable(gl.BLEND); gl.depthMask(true);
+      // presenza animata: 1 = montato, 0 = rimosso (dissolvenza fluida quando cambia)
+      const pv = this.pv || (this.pv = new Map()), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const presence = (c, i) => {
+        const tgt = stateOf(c) ? 1 : 0; let v = pv.has(i) ? pv.get(i) : tgt;
+        if (v !== tgt) { v = still ? tgt : (Math.abs(tgt - v) < 0.02 ? tgt : v + (tgt - v) * 0.2); if (v !== tgt) this._more = true; }
+        pv.set(i, v); return v;
+      };
       const removed = [];
       m.comps.forEach((c, i) => {
-        if (!c.weight) { fill(c, c.color, 1); return; }
-        if (!stateOf(c)) { removed.push(c); return; }
+        if (!c.weight) { fill(c, c.color.map(x => x * 0.86), 1); return; }
+        const p = presence(c, i);
+        if (p < 0.985) { removed.push([c, p]); return; }
         const sel = this.sel.zone === c.zone && this.sel.slot === c.slot;
         fill(c, sel ? ORANGE : BLUE, 1);
       });
       gl.disable(gl.POLYGON_OFFSET_FILL);
       // pesi rimossi: trasparenti
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-      removed.forEach(c => { const sel = this.sel.zone === c.zone && this.sel.slot === c.slot; fill(c, sel ? ORANGE : BLUE, sel ? 0.45 : 0.14); });
+      removed.forEach(([c, p]) => { const sel = this.sel.zone === c.zone && this.sel.slot === c.slot, b = sel ? 0.45 : 0.14; fill(c, sel ? ORANGE : BLUE, b + (1 - b) * p); });
       gl.depthMask(true); gl.disable(gl.BLEND);
       // spigoli
       gl.bindBuffer(gl.ARRAY_BUFFER, this.bE); gl.vertexAttribPointer(L.pos, 3, gl.FLOAT, false, 0, 0);
       gl.disableVertexAttribArray(L.nrm); gl.vertexAttrib3f(L.nrm, 0, 1, 0); gl.uniform1f(L.unlit, 1); gl.uniform1f(L.alpha, 1);
       m.comps.forEach((c, i) => {
         let col = DARK;
-        if (c.weight) col = selSet.has(i) ? ORANGE : (stateOf(c) ? NAVY : BLUE);
+        if (c.weight) col = selSet.has(i) ? ORANGE : ((pv.get(i) ?? 1) > 0.5 ? NAVY : BLUE);
         gl.uniform3fv(L.col, col); gl.drawArrays(gl.LINES, c.efirst, c.ecount);
       });
       gl.enableVertexAttribArray(L.nrm);
@@ -367,7 +375,7 @@
         const sel = this.sel.zone === c.zone && this.sel.slot === c.slot, present = z.present[c.slot];
         ctx.font = `700 ${fs}px -apple-system, Segoe UI, sans-serif`;
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.0)';
-        ctx.fillStyle = sel ? '#fff' : (present ? '#2b2100' : '#7a5a00');
+        ctx.fillStyle = sel ? '#fff' : (present ? '#241a00' : '#e8c15a');
         ctx.fillText(txt, sx, sy);
       });
     }

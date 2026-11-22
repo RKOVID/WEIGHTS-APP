@@ -32,6 +32,22 @@
   const crane = id => S.cranes.find(c => c.id === id);
   const sum = a => a.reduce((s, v) => s + v, 0);
   const ICON_HOME = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>';
+  const P = { plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+    warn: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.6v.1"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>', undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/>',
+    list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/>' };
+  const ic = n => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + P[n] + '</svg>';
+  // conteggio animato dei totali (feedback sul cambio di peso)
+  function tween(el, from, to) {
+    if (!el || from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t0 = performance.now(), D = 380;
+    setTimeout(() => { if (el.isConnected) el.textContent = fmt(to) + ' lb'; }, D + 60);   // valore finale garantito
+    (function step(now) {
+      const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(from + (to - from) * e) + ' lb';
+      if (k < 1 && el.isConnected) requestAnimationFrame(step);
+    })(t0);
+  }
   // ingranaggio: 8 denti trapezoidali + foro centrale
   const ICON_GEAR = (() => {
     const n = 8, R = 11, r = 8, p = [];
@@ -121,20 +137,28 @@
   // ---------- HOME ----------
   function renderHome() {
     const cur = (S.last && crane(S.last)) ? S.last : (S.cranes[0] && S.cranes[0].id);
-    const opts = S.cranes.map(c => `<option value="${c.id}" ${c.id === cur ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+    const card = c => {
+      const T = totals(c), ok = T.removed < 0.0005;
+      return `<button class="gcard ${c.id === cur ? 'sel' : ''}" data-id="${c.id}" aria-pressed="${c.id === cur}">
+        <span class="gn"><b>${esc(c.name)}</b><small>${esc(c.addr) || '&nbsp;'}</small></span>
+        <span class="gs ${ok ? 'ok' : 'rm'}"><i></i>${ok ? t('complete') : t('removedTot') + ' ' + fmt(T.removed) + ' lb'}</span></button>`;
+    };
     app.innerHTML = `${header()}
       <main class="home">
+        <div class="scene"><img class="hero" src="cervello.png" alt=""></div>
         <h1>${t('appTitle')}</h1>
-        <img class="hero" src="cervello.png" alt="">
-        <label class="sel-l" for="sel">${t('select')}</label>
-        <div class="selrow">
-          <select id="sel" class="big-select">${opts}</select>
-          <button class="plus" id="newc" aria-label="${t('addCrane')}">+</button>
-        </div>
+        <p class="sel-l">${t('select')}</p>
+        <div class="glist">${S.cranes.map(card).join('')}
+          <button class="gcard add" id="newc" aria-label="${t('addCrane')}">${ic('plus')}<span>${t('newCrane')}</span></button></div>
         ${S.cranes.length ? `<button class="btn go" id="open">${t('open')}</button>` : `<p class="muted">${t('noCranes')}</p>`}
       </main>`;
+    let pick = cur;
+    app.querySelectorAll('.gcard[data-id]').forEach(b => b.onclick = () => {
+      if (pick === b.dataset.id) return go('#/crane/' + pick);      // secondo tocco sulla stessa gru = apri
+      pick = b.dataset.id; app.querySelectorAll('.gcard[data-id]').forEach(x => { const on = x === b; x.classList.toggle('sel', on); x.setAttribute('aria-pressed', on); });
+    });
     $('#newc').onclick = () => { const c = newCrane(t('newName') + ' ' + (S.cranes.length + 1)); draft = c; go('#/edit/' + c.id); };
-    const op = $('#open'); if (op) op.onclick = () => { const v = $('#sel').value; if (v) go('#/crane/' + v); };
+    const op = $('#open'); if (op) op.onclick = () => { if (pick) go('#/crane/' + pick); };
   }
 
   // ---------- PAGINA GRU ----------
@@ -148,20 +172,20 @@
           <button class="btn small" data-go="#/edit/${c.id}">${t('edit')}</button>
         </section>
         <section class="strip" id="strip"></section>
-        <section class="card mcard">
-          <div class="toolbar tb">
-            <button data-v="dx">${t('vDx')}</button><button data-v="sx">${t('vSx')}</button>
-            <button data-v="top">${t('vTop')}</button><button data-v="reset">${t('vReset')}</button>
+        <section class="stage">
+          <div class="cvwrap"><canvas id="cv"></canvas><canvas id="cl"></canvas>
+            <div class="toolbar">
+              <button data-v="dx">${t('vDx')}</button><button data-v="sx">${t('vSx')}</button>
+              <button data-v="top">${t('vTop')}</button><button data-v="reset">${t('vReset')}</button>
+            </div>
           </div>
-          <div class="cvwrap"><canvas id="cv"></canvas><canvas id="cl"></canvas></div>
-        </section>
-        <section class="lastl" id="lastl"></section>
+        </section>        <section class="lastl" id="lastl"></section>
         <section class="card" id="zp"></section>
         <section class="split">
           <div class="card" id="pg"></div>
           <div class="card" id="ps"></div>
         </section>
-        <button class="btn logbtn" id="logb">${t('logTitle')}</button>
+        <button class="btn logbtn" id="logb">${ic('list')} ${t('logTitle')}</button>
       </main>`;
     $('#logb').onclick = () => showLog(c);
     const cv = $('#cv');
@@ -186,10 +210,12 @@
       const T0 = totals(c), M0 = missing(c), nm = M0.reduce((s, x) => s + x.need - x.have, 0);
       $('#strip').innerHTML = `<div><span>${t('installed')}</span><b>${fmt(T0.inst)} lb</b></div>
         <div><span>${t('removedTot')}</span><b>${fmt(T0.removed)} lb</b></div>
-        ${nm ? `<button class="sw" id="stw"><span>&#9888; ${t('warn')}</span><b>${t('missingN').replace('{n}', nm)}</b></button>` : `<div class="okc"><span>${t('stock')}</span><b>OK</b></div>`}`;
+        ${nm ? `<button class="sw" id="stw"><span>${ic('warn')} ${t('warn')}</span><b>${t('missingN').replace('{n}', nm)}</b></button>` : `<div class="okc"><span>${t('stock')}</span><b>OK</b></div>`}`;
+      const prev = refresh.prev; refresh.prev = { i: T0.inst, r: T0.removed };
+      if (prev) { const bs = $('#strip').querySelectorAll('b'); tween(bs[0], prev.i, T0.inst); tween(bs[1], prev.r, T0.removed); }
       const le = (c.log || [])[(c.log || []).length - 1];
       $('#lastl').innerHTML = le ? `<span class="ll">${t('last')}: <b class="${le.a}">${t(le.a === 'rem' ? 'logRem' : 'logAdd')}</b> ${fmt(le.w)} lb &middot; ${t('z_' + le.z)}</span>
-        ${le.i !== undefined ? `<button class="btn small" id="undo">&#8630; ${t('undo')}</button>` : ''}` : '';
+        ${le.i !== undefined ? `<button class="btn small" id="undo">${ic('undo')} ${t('undo')}</button>` : ''}` : '';
 
       // zone + pesi della zona scelta
       const chips = ZONES.filter(z => c.layout[z].length).map(z => {
@@ -200,7 +226,7 @@
       let body = `<p class="muted">${t('pickZone')}</p>`;
       if (selZone) {
         const on = selSlot >= 0 && c.layout[selZone][selSlot] !== undefined, pres = on && c.present[selZone][selSlot];
-        body = `<div class="zhead"><b>${t('z_' + selZone)}</b><button class="btn small" id="zoomz">&#128269; ${t('zoomZone')}</button></div>
+        body = `<div class="zhead"><b>${t('z_' + selZone)}</b><button class="btn small" id="zoomz">${ic('search')} ${t('zoomZone')}</button></div>
           <div class="slots">${c.layout[selZone].map((kg, i) =>
             `<button class="slot ${c.present[selZone][i] ? 'on' : 'off'} ${i === selSlot ? 'sel' : ''}" data-i="${i}">
               <span class="kg">${fmt(kg)} lb</span><span class="st">${c.present[selZone][i] ? t('present') : t('removed')}</span></button>`).join('')}</div>
@@ -219,9 +245,9 @@
       const rows = stockRows();
       $('#ps').innerHTML = `<h3>${t('stock')}</h3>
         <ul class="list">${rows.map(k => `<li><span>${S.stock[skey(k)]} × ${fmt(k)} lb</span>
-            <span class="pm"><button data-s="${k}" data-d="-1">−</button><button data-s="${k}" data-d="1">+</button></span></li>`).join('') ||
+            <span class="pm"><button data-s="${k}" data-d="-1" aria-label="-1">${ic('minus')}</button><button data-s="${k}" data-d="1" aria-label="+1">${ic('plus')}</button></span></li>`).join('') ||
         `<li class="muted">${t('stockEmpty')}</li>`}</ul>
-        <button class="btn small" id="addst">+ ${t('addWeight')}</button>`;
+        <button class="btn small" id="addst">${ic('plus')} ${t('addWeight')}</button>`;
     }    $('#zp').addEventListener('click', e => {
       const ch = e.target.closest('.chip'), sl = e.target.closest('.slot');
       if (ch) { selZone = ch.dataset.z; selSlot = -1; view.focus(selZone); refresh(); }
@@ -349,7 +375,20 @@
   }
 
   render();
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {      // nuova versione attiva: proponi il ricaricamento
+      if (!had || $('.upd')) return;
+      const b = document.createElement('div'); b.className = 'upd'; b.setAttribute('role', 'status');
+      b.innerHTML = `<span>${t('upd')}</span><button>${t('reload')}</button>`;
+      b.querySelector('button').onclick = () => location.reload();
+      document.body.appendChild(b);
+    });
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      const check = () => reg.update().catch(() => { });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    }).catch(() => { });
+  }
 })();
 
 

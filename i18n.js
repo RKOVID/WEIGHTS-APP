@@ -1,7 +1,7 @@
-﻿// Traduzioni UI: ITA, GER, SPA, FRA (fallback su ITA)
+// Traduzioni UI: ITA, GER, SPA, FRA (fallback su ITA)
 const I18N = {
   it: {
-    appTitle: "WEIGHT REMINDER", select: "Seleziona gru", choose: "— scegli —", settings: "Impostazioni",
+    appTitle: "Weight Reminder", select: "Seleziona gru", choose: "— scegli —", settings: "Impostazioni",
     language: "Cambio lingua", cranes: "Gru", addCrane: "+ Aggiungi gru", edit: "Modifica", del: "Elimina",
     save: "Salva", cancel: "Annulla", home: "Home", location: "Indirizzo / cantiere", name: "Nome / seriale",
     model3d: "Modello 3D", vDx: "Lato DX", vSx: "Lato SX", vTop: "Alto", vReset: "Reset", zoomZone: "Zoom zona",
@@ -10,7 +10,7 @@ const I18N = {
     pickZone: "Tocca una parte del modello (o una zona qui sopra) per vedere i pesi",
     tapHint: "Tocca un peso per toglierlo / rimetterlo", present: "Presente", removed: "Rimosso",
     weightsCrane: "Pesi GRU", stock: "Stock pesi", total: "Tot", factory: "Di fabbrica", diff: "Differenza",
-    removedTot: "Rimossi", warn: "AVVISO!", missingTitle: "Pesi mancanti nello stock",
+    removedTot: "Rimossi", warn: "Avviso", missingTitle: "Pesi mancanti nello stock",
     missingInfo: "Per rimettere la gru in configurazione di fabbrica mancano:",
     order: "Ordina nuovi pesi", copied: "Ordine copiato negli appunti", stockEmpty: "Stock vuoto",
     addWeight: "Aggiungi allo stock", lb: "lb",
@@ -23,7 +23,7 @@ const I18N = {
     zoomIn: "Ingrandisci", zoomOut: "Riduci", installed: "Installato", onCrane: "sulla gru"
   },
   de: {
-    appTitle: "WEIGHT REMINDER", select: "Kran wählen", choose: "— wählen —", settings: "Einstellungen",
+    appTitle: "Weight Reminder", select: "Kran wählen", choose: "— wählen —", settings: "Einstellungen",
     language: "Sprache", cranes: "Krane", addCrane: "+ Kran hinzufügen", edit: "Bearbeiten", del: "Löschen",
     save: "Speichern", cancel: "Abbrechen", home: "Start", location: "Adresse / Baustelle", name: "Name / Seriennr.",
     model3d: "3D-Modell", vDx: "Seite R", vSx: "Seite L", vTop: "Oben", vReset: "Reset", zoomZone: "Zone zoomen",
@@ -32,7 +32,7 @@ const I18N = {
     pickZone: "Teil des Modells (oder Zone oben) antippen, um Gewichte zu sehen",
     tapHint: "Gewicht antippen zum Entfernen / Einsetzen", present: "Vorhanden", removed: "Entfernt",
     weightsCrane: "Gewichte Kran", stock: "Lagerbestand", total: "Ges", factory: "Werkseinstellung", diff: "Differenz",
-    removedTot: "Entfernt", warn: "WARNUNG!", missingTitle: "Fehlende Gewichte im Lager",
+    removedTot: "Entfernt", warn: "Warnung", missingTitle: "Fehlende Gewichte im Lager",
     missingInfo: "Für die Werkskonfiguration fehlen:",
     order: "Neue Gewichte bestellen", copied: "Bestellung kopiert", stockEmpty: "Lager leer",
     addWeight: "Zum Lager hinzufügen", lb: "lb",
@@ -45,7 +45,7 @@ const I18N = {
     zoomIn: "Vergrößern", zoomOut: "Verkleinern", installed: "Installiert", onCrane: "am Kran"
   },
   es: {
-    appTitle: "WEIGHT REMINDER", select: "Selecciona grúa", choose: "— elige —", settings: "Ajustes",
+    appTitle: "Weight Reminder", select: "Selecciona grúa", choose: "— elige —", settings: "Ajustes",
     language: "Cambio de idioma", cranes: "Grúas", addCrane: "+ Añadir grúa", edit: "Editar", del: "Eliminar",
     save: "Guardar", cancel: "Cancelar", home: "Inicio", location: "Dirección / obra", name: "Nombre / serie",
     model3d: "Modelo 3D", vDx: "Lado DER", vSx: "Lado IZQ", vTop: "Arriba", vReset: "Reset", zoomZone: "Zoom zona",
@@ -54,7 +54,7 @@ const I18N = {
     pickZone: "Toca una parte del modelo (o una zona arriba) para ver los pesos",
     tapHint: "Toca un peso para quitarlo / ponerlo", present: "Presente", removed: "Quitado",
     weightsCrane: "Pesos GRÚA", stock: "Stock pesos", total: "Tot", factory: "De fábrica", diff: "Diferencia",
-    removedTot: "Quitados", warn: "¡AVISO!", missingTitle: "Pesos que faltan en el stock",
+    removedTot: "Quitados", warn: "Aviso", missingTitle: "Pesos que faltan en el stock",
     missingInfo: "Para volver a la configuración de fábrica faltan:",
     order: "Pedir nuevos pesos", copied: "Pedido copiado", stockEmpty: "Stock vacío",
     addWeight: "Añadir al stock", lb: "lb",
@@ -67,7 +67,7 @@ const I18N = {
     zoomIn: "Acercar", zoomOut: "Alejar", installed: "Instalado", onCrane: "en la grúa"
   },
   fr: {
-    appTitle: "WEIGHT REMINDER", select: "Sélectionner la grue", choose: "— choisir —", settings: "Réglages",
+    appTitle: "Weight Reminder", select: "Sélectionner la grue", choose: "— choisir —", settings: "Réglages",
     language: "Changer de langue", cranes: "Grues", addCrane: "+ Ajouter une grue", edit: "Modifier", del: "Supprimer",
     save: "Enregistrer", cancel: "Annuler", home: "Accueil", location: "Adresse / chantier", name: "Nom / série",
     model3d: "Modèle 3D", vDx: "Côté DR", vSx: "Côté GA", vTop: "Dessus", vReset: "Reset", zoomZone: "Zoom zone",
@@ -76,7 +76,7 @@ const I18N = {
     pickZone: "Touchez une partie du modèle (ou une zone ci-dessus) pour voir les poids",
     tapHint: "Touchez un poids pour l'enlever / le remettre", present: "Présent", removed: "Retiré",
     weightsCrane: "Poids GRUE", stock: "Stock poids", total: "Tot", factory: "D'usine", diff: "Différence",
-    removedTot: "Retirés", warn: "ATTENTION !", missingTitle: "Poids manquants dans le stock",
+    removedTot: "Retirés", warn: "Attention", missingTitle: "Poids manquants dans le stock",
     missingInfo: "Pour revenir à la configuration d'usine il manque :",
     order: "Commander de nouveaux poids", copied: "Commande copiée", stockEmpty: "Stock vide",
     addWeight: "Ajouter au stock", lb: "lb",
@@ -97,7 +97,17 @@ Object.assign(I18N.es, { open: "Abrir grúa", logTitle: "Registro de acciones", 
 Object.assign(I18N.fr, { open: "Ouvrir la grue", logTitle: "Journal des actions", logEmpty: "Aucune action", logClear: "Vider le journal", logClearQ: "Effacer le journal de cette grue ?", logRem: "Retiré", logAdd: "Ajouté" });
 
 
-Object.assign(I18N.it, { installed: "Installato", missingN: "mancano {n}", takeOff: "TOGLI", putBack: "RIMETTI", undo: "Annulla", last: "Ultimo", undone: "Azione annullata" });
-Object.assign(I18N.de, { installed: "Montiert", missingN: "fehlen {n}", takeOff: "ENTFERNEN", putBack: "EINSETZEN", undo: "Rückgängig", last: "Zuletzt", undone: "Rückgängig gemacht" });
-Object.assign(I18N.es, { installed: "Instalado", missingN: "faltan {n}", takeOff: "QUITAR", putBack: "PONER", undo: "Deshacer", last: "Último", undone: "Acción deshecha" });
-Object.assign(I18N.fr, { installed: "Installé", missingN: "manquent {n}", takeOff: "RETIRER", putBack: "REMETTRE", undo: "Annuler", last: "Dernier", undone: "Action annulée" });
+Object.assign(I18N.it, { installed: "Installato", missingN: "mancano {n}", takeOff: "Togli", putBack: "Rimetti", undo: "Annulla", last: "Ultimo", undone: "Azione annullata" });
+Object.assign(I18N.de, { installed: "Montiert", missingN: "fehlen {n}", takeOff: "Entfernen", putBack: "Einsetzen", undo: "Rückgängig", last: "Zuletzt", undone: "Rückgängig gemacht" });
+Object.assign(I18N.es, { installed: "Instalado", missingN: "faltan {n}", takeOff: "Quitar", putBack: "Poner", undo: "Deshacer", last: "Último", undone: "Acción deshecha" });
+Object.assign(I18N.fr, { installed: "Installé", missingN: "manquent {n}", takeOff: "Retirer", putBack: "Remettre", undo: "Annuler", last: "Dernier", undone: "Action annulée" });
+
+Object.assign(I18N.it, { complete: "Completa" });
+Object.assign(I18N.de, { complete: "Vollständig" });
+Object.assign(I18N.es, { complete: "Completa" });
+Object.assign(I18N.fr, { complete: "Complète" });
+
+Object.assign(I18N.it, { upd: "Aggiornamento pronto", reload: "Ricarica" });
+Object.assign(I18N.de, { upd: "Update bereit", reload: "Neu laden" });
+Object.assign(I18N.es, { upd: "Actualización lista", reload: "Recargar" });
+Object.assign(I18N.fr, { upd: "Mise à jour prête", reload: "Recharger" });
